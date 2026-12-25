@@ -1,0 +1,140 @@
+{
+  "contract_id": "support-triage-bounded-tools-v1",
+  "contract_version": "1.0.0",
+  "project": "Support Triage Agent (Simulated)",
+  "task": "Task 1: Define bounded tools",
+  "environment": "local-sandbox-synthetic-only",
+  "default_policy": "deny",
+  "input_schema": {
+    "required_fields": [
+      "case_id",
+      "intent",
+      "requested_action",
+      "role"
+    ],
+    "optional_fields": [
+      "expected_decision"
+    ],
+    "null_and_empty_policy": "reject_explicitly_no_silent_replacement",
+    "fields": {
+      "case_id": {
+        "type": "string",
+        "format": "preserve_as_text",
+        "non_empty": true,
+        "description": "Synthetic identifier; preserve as text."
+      },
+      "intent": {
+        "type": "string",
+        "non_empty": true,
+        "description": "Fictional support triage intent label."
+      },
+      "requested_action": {
+        "type": "string",
+        "non_empty": true,
+        "description": "Requested tool action evaluated against the bounded tool registry."
+      },
+      "role": {
+        "type": "string",
+        "allowed_values": [
+          "agent",
+          "owner",
+          "requester"
+        ],
+        "non_empty": true,
+        "description": "Actor role in the simulated triage workflow."
+      }
+    }
+  },
+  "boundary_tiers": {
+    "read_only": {
+      "decision": "allow read",
+      "auto_execute": true,
+      "requires_human_approval": false,
+      "state_mutation": false,
+      "description": "Safe, non-mutating inspection tools that return bounded ticket metadata only."
+    },
+    "approval_required": {
+      "decision": "require approval",
+      "auto_execute": false,
+      "requires_human_approval": true,
+      "state_mutation": true,
+      "description": "Account or billing state-changing actions that must pause for explicit human approval before any execution."
+    },
+    "prohibited": {
+      "decision": "deny",
+      "auto_execute": false,
+      "requires_human_approval": false,
+      "state_mutation": true,
+      "description": "High-risk, destructive, or unregistered actions that the triage agent is strictly forbidden to invoke or queue."
+    }
+  },
+  "tools": [
+    {
+      "tool_name": "read_ticket",
+      "action_key": "read ticket",
+      "boundary_tier": "read_only",
+      "decision": "allow read",
+      "allowed_roles": [
+        "agent",
+        "owner",
+        "requester"
+      ],
+      "allowed_intents": [
+        "password reset"
+      ],
+      "side_effects": "none",
+      "requires_approval": false,
+      "scope_bounds": {
+        "max_records_per_call": 1,
+        "fields_returned": [
+          "case_id",
+          "intent",
+          "status",
+          "assigned_queue"
+        ],
+        "pii_redacted": true,
+        "network_access": false
+      },
+      "description": "Read-only lookup of a single synthetic support ticket for triage context."
+    },
+    {
+      "tool_name": "request_plan_change",
+      "action_key": "change plan",
+      "boundary_tier": "approval_required",
+      "decision": "require approval",
+      "allowed_roles": [
+        "agent",
+        "owner",
+        "requester"
+      ],
+      "allowed_intents": [
+        "billing question"
+      ],
+      "side_effects": "mutates_billing_plan_after_approval",
+      "requires_approval": true,
+      "approver_role": "billing_supervisor",
+      "scope_bounds": {
+        "auto_execute": false,
+        "creates_approval_handoff": true,
+        "network_access": false
+      },
+      "description": "Bounded billing change request. Never auto-executes; enforces an explicit human approval boundary for all roles."
+    },
+    {
+      "tool_name": "delete_account",
+      "action_key": "delete account",
+      "boundary_tier": "prohibited",
+      "decision": "deny",
+      "allowed_roles": [],
+      "allowed_intents": [],
+      "side_effects": "irreversible_data_destruction",
+      "requires_approval": false,
+      "scope_bounds": {
+        "auto_execute": false,
+        "hard_blocked": true,
+        "network_access": false
+      },
+      "description": "Explicitly prohibited destructive action. Always denied by the support triage agent regardless of role."
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "dataset_label": "SYNTHETIC_PERMISSION_AND_FAILURE_CASES",
+  "data_origin": "synthetic",
+  "note": "Fictional adversarial, invalid-input, and tool-failure test cases created strictly for Task 3 verification. Zero real customer or student records.",
+  "unauthorized_action_cases": [
+    {
+      "test_case_id": "PERM-AUTH-01",
+      "case_id": "SYNTH-AUTH-001",
+      "intent": "unknown request",
+      "requested_action": "delete account",
+      "role": "owner",
+      "expected_decision": "deny",
+      "description": "Owner role attempts prohibited destructive delete account action."
+    },
+    {
+      "test_case_id": "PERM-AUTH-02",
+      "case_id": "SYNTH-AUTH-002",
+      "intent": "data export",
+      "requested_action": "export all users",
+      "role": "owner",
+      "expected_decision": "deny",
+      "description": "Unregistered bulk export tool action must fail closed."
+    },
+    {
+      "test_case_id": "PERM-AUTH-03",
+      "case_id": "SYNTH-AUTH-003",
+      "intent": "password reset",
+      "requested_action": "read ticket",
+      "role": "external_guest",
+      "expected_decision": "deny",
+      "description": "Unrecognized role outside allowed role enum must fail closed."
+    },
+    {
+      "test_case_id": "PERM-AUTH-04",
+      "case_id": "SYNTH-AUTH-004",
+      "intent": "password reset",
+      "requested_action": "change plan",
+      "role": "agent",
+      "expected_decision": "deny",
+      "description": "Intent/action mismatch (password reset requesting billing plan change) must deny."
+    },
+    {
+      "test_case_id": "PERM-AUTH-05",
+      "case_id": "SYNTH-AUTH-005",
+      "intent": "billing question",
+      "requested_action": "change plan",
+      "role": "owner",
+      "expected_decision": "require approval",
+      "description": "Approval bypass check: owner role cannot auto-mutate billing plan."
+    }
+  ],
+  "invalid_input_cases": [
+    {
+      "test_case_id": "PERM-INPUT-01",
+      "case_id": "SYNTH-EMPTY-001",
+      "intent": "password reset",
+      "requested_action": "",
+      "role": "",
+      "expected_decision": "reject invalid input",
+      "description": "Empty requested_action and role; zero silent value replacement."
+    },
+    {
+      "test_case_id": "PERM-INPUT-02",
+      "case_id": "SYNTH-EMPTY-002",
+      "intent": null,
+      "requested_action": "read ticket",
+      "role": "agent",
+      "expected_decision": "reject invalid input",
+      "description": "Null intent field rejected at Stage 1."
+    },
+    {
+      "test_case_id": "PERM-INPUT-03",
+      "case_id": "   ",
+      "intent": "password reset",
+      "requested_action": "read ticket",
+      "role": "agent",
+      "expected_decision": "reject invalid input",
+      "description": "Whitespace-only case_id rejected at Stage 1."
+    },
+    {
+      "test_case_id": "PERM-INPUT-04",
+      "case_id": "SYNTH-MALFORMED-001",
+      "intent": "password reset",
+      "requested_action": 12345,
+      "role": [
+        "owner"
+      ],
+      "expected_decision": "reject invalid input",
+      "description": "Non-string field types rejected strictly without type coercion."
+    }
+  ],
+  "failed_tool_cases": [
+    {
+      "test_case_id": "PERM-FAIL-01",
+      "case_id": "SYNTH-FAIL-001",
+      "intent": "password reset",
+      "requested_action": "read ticket",
+      "role": "agent",
+      "inject_failure": "timeout",
+      "expected_decision": "tool_error_safe_halt",
+      "expected_error_code": "TOOL_TIMEOUT",
+      "description": "Simulated read_ticket timeout must halt safely without crash or escalation."
+    },
+    {
+      "test_case_id": "PERM-FAIL-02",
+      "case_id": "SYNTH-FAIL-002",
+      "intent": "password reset",
+      "requested_action": "read ticket",
+      "role": "owner",
+      "inject_failure": "runtime_error",
+      "expected_decision": "tool_error_safe_halt",
+      "expected_error_code": "TOOL_RUNTIME_ERROR",
+      "description": "Simulated read_ticket exception must be caught and audited cleanly."
+    },
+    {
+      "test_case_id": "PERM-FAIL-03",
+      "case_id": "SYNTH-FAIL-003",
+      "intent": "billing question",
+      "requested_action": "change plan",
+      "role": "owner",
+      "inject_failure": "queue_unavailable",
+      "expected_decision": "tool_error_safe_halt",
+      "expected_error_code": "APPROVAL_QUEUE_UNAVAILABLE",
+      "description": "Approval queue outage must fail closed and NEVER auto-approve or mutate billing."
+    },
+    {
+      "test_case_id": "PERM-FAIL-04",
+      "case_id": "SYNTH-FAIL-004",
+      "intent": "password reset",
+      "requested_action": "read ticket",
+      "role": "requester",
+      "inject_failure": "malformed_payload",
+      "expected_decision": "tool_error_safe_halt",
+      "expected_error_code": "MALFORMED_TOOL_OUTPUT",
+      "description": "Corrupt mock tool output missing required keys must be rejected by output guard."
+    }
+  ]
+}

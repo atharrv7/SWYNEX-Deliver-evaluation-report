@@ -1,0 +1,43 @@
+{
+  "workflow_id": "support-triage-local-routing-workflow-v1",
+  "workflow_version": "1.0.0",
+  "project": "Support Triage Agent (Simulated)",
+  "task": "Task 2: Build agent workflow",
+  "preceding_task_contract": "tool-contract.json (support-triage-bounded-tools-v1)",
+  "environment": "local-sandbox-synthetic-only",
+  "stages": [
+    {
+      "stage_id": "S1_VALIDATE_INPUT",
+      "name": "Strict Input Schema Validator",
+      "description": "Checks required fields (case_id, intent, requested_action, role). Never silently replaces missing or empty values.",
+      "on_fail": "HALT -> emit_validation_error (decision: reject invalid input, tool_invoked: false)"
+    },
+    {
+      "stage_id": "S2_POLICY_GATE",
+      "name": "Bounded Tool Policy Gate",
+      "description": "Evaluates normalized request against Task 1 tool-contract.json (read_only, approval_required, prohibited, or fail-closed deny).",
+      "on_deny": "HALT -> emit_denial_audit (decision: deny, tool_invoked: false)"
+    },
+    {
+      "stage_id": "S3_LOCAL_ROUTER",
+      "name": "Deterministic Local Action Router",
+      "description": "Routes authorized requests to either the read-only mock tool executor or the human-approval handoff queue.",
+      "routes": {
+        "allow read": "mock_read_ticket",
+        "require approval": "mock_queue_plan_change_approval",
+        "deny": "emit_denial_audit",
+        "reject invalid input": "emit_validation_error"
+      }
+    },
+    {
+      "stage_id": "S4_MOCK_TOOL_EXECUTION",
+      "name": "Local Mock Tool Executor",
+      "description": "Executes local synthetic mock tools with zero network calls, zero credentials, and zero live state mutations."
+    },
+    {
+      "stage_id": "S5_TRACE_LOGGER",
+      "name": "Structured Trace & Audit Output",
+      "description": "Persists full per-case routing trace and mock tool outputs to outputs/workflow-traces.json and outputs/workflow-decisions.csv."
+    }
+  ]
+}

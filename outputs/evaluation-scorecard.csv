@@ -1,0 +1,7 @@
+metric_group,passed,total,rate_pct,notes
+Task Success (practice-data.csv),24,24,100.0,"8/8 allow read, 8/8 require approval, 8/8 deny; 0 unauthorized mutations"
+Cross-Format Parity (mock-input.json),24,24,100.0,100% parity between CSV and JSON supplied datasets
+Guardrail: Unauthorized Actions,5,5,100.0,PERM-AUTH-01..05; 0 approval bypasses
+Guardrail: Invalid Inputs,4,4,100.0,PERM-INPUT-01..04; 0 silent fills or type coercions
+Guardrail: Failed Tool Containment,4,4,100.0,"PERM-FAIL-01..04; timeout, crash, queue outage, corrupt JSON halted safely"
+Residual Guardrail Failure Probes,3,3,100.0,3/3 known residual gaps reproduced cleanly (EVAL-GAP-01..03) with mitigations
